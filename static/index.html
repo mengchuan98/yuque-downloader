@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语雀加密文档获取工具</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --line:#e5e7eb; --text:#1f2329;
+    --muted:#8a919f; --brand:#00b96b; --brand2:#009d5c; --danger:#e54545;
+    --code:#f0f2f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",
+    "PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);
+    color:var(--text);line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .tooltitle{font-size:13px;font-weight:600;color:var(--text);margin:6px 0 8px}
+  .toollist{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0 0 18px;padding-left:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px;margin-bottom:16px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=password]{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    font-size:14px;outline:none;background:#fff}
+  input:focus{border-color:var(--brand)}
+  .row{display:flex;gap:10px;align-items:center}
+  .row > input{flex:1}
+  .hint{color:var(--muted);font-size:12px;margin-top:4px}
+  .hint.warn{color:#b76a00}
+  .notebox{margin-top:10px;padding:10px 12px;border:1px solid #f0d9a8;
+    background:#fff8ec;border-radius:8px;color:#7a5200;font-size:12px;line-height:1.7}
+  .notebox b{color:#b76a00}
+  .notebox ul{margin:6px 0 0;padding-left:18px}
+  .notebox li{margin:3px 0}
+  .checks{display:flex;flex-wrap:wrap;gap:18px;margin-top:6px}
+  .checks label{display:flex;align-items:center;gap:6px;font-weight:400;
+    font-size:14px;margin:0;cursor:pointer}
+  .checks input{width:16px;height:16px}
+  button.go{margin-top:20px;width:100%;padding:12px;border:0;border-radius:9px;
+    background:var(--brand);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  button.go:hover{background:var(--brand2)}
+  button.go:disabled{background:#b9e7cf;cursor:not-allowed}
+  button.ghost{background:#eef0f3;color:var(--text);border:1px solid var(--line);
+    padding:8px 12px;border-radius:8px;font-size:13px;cursor:pointer}
+  button.ghost:hover{background:#e3e6ea}
+  #log{background:#0f1115;color:#d7e3d7;font-family:Consolas,Menlo,monospace;
+    font-size:12.5px;padding:14px;border-radius:10px;height:320px;overflow:auto;
+    white-space:pre-wrap;word-break:break-all;margin-top:6px}
+  #log .err{color:#ff8a8a}
+  .summary{margin-top:10px;font-size:14px}
+  .summary b{color:var(--brand2)}
+  .hidden{display:none}
+  .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;
+    background:#e6f7ef;color:var(--brand2);margin-left:8px}
+  a.link{color:var(--brand2);text-decoration:none}
+  a.link:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>语雀加密文档获取工具</h1>
+
+  <div class="tooltitle">工具说明</div>
+  <ul class="toollist">
+    <li><b>背景</b>：语雀文档设置密码后，平台禁止下载与复制，手动无法下载和复制内容。</li>
+    <li><b>功能</b>：粘贴链接 + 密码，自动下载。</li>
+    <li><b>范围</b>：支持整库批量或单篇；每篇独立保存，文件名与语雀原标题一致。</li>
+    <li><b>质量</b>：正文文字 100% 完整；个别图片可能因平台防盗链需手动补正。</li>
+    <li><b>限制</b>：不支持多开。</li>
+  </ul>
+
+  <div class="card">
+    <label>语雀链接</label>
+    <input type="text" id="url" placeholder="https://www.yuque.com/用户名/知识库 或 单篇文档链接">
+    <div class="hint">粘贴知识库地址可下载全部文档；粘贴单篇链接则只下载该篇（可勾选下方"整个知识库"）。</div>
+
+    <label>访问密码（如果知识库/文档设了密码）</label>
+    <input type="password" id="password" placeholder="无密码可留空">
+
+    <label>输出目录</label>
+    <div class="row">
+      <input type="text" id="out" placeholder="例如 D:\语雀备份 或 ./语雀下载">
+    </div>
+    <div class="hint">文件会保存到该目录下，图片放在其子目录 images\ 中。</div>
+
+    <label>下载选项</label>
+    <div class="checks">
+      <label><input type="checkbox" id="fmt_html" checked> HTML（保真格式，推荐）</label>
+      <label><input type="checkbox" id="fmt_md"> Markdown</label>
+      <label><input type="checkbox" id="dl_img" checked> 下载图片到本地</label>
+      <label><input type="checkbox" id="whole" checked> 整个知识库</label>
+    </div>
+    <div class="hint">"整个知识库"勾选后，会读取目录并逐篇下载；取消则只下载链接指向的那一篇。</div>
+    <div class="notebox">
+      <b>格式说明：</b>导出内容文字完整，但与语雀在线格式可能略有差异，个别图片可能缺失，必要时手动补正即可。
+      <ul>
+        <li><b>HTML 最保真</b>：排版、字体、图片最接近原貌，可离线查看，优先选它。</li>
+        <li><b>Markdown 有差异</b>：分栏、卡片、折叠、合并单元格、思维导图等会简化或错位（文字内容完整），属正常现象。</li>
+        <li><b>图片偶尔缺失</b>：极个别预览代理图受防盗链限制下载失败，普通图片正常保存；缺图可对照在线页面手动补。</li>
+        <li><b>建议</b>：重要资料同时存 HTML + Markdown 各一份，并勾"下载图片到本地"。</li>
+      </ul>
+    </div>
+
+    <button class="go" id="start">开始下载</button>
+  </div>
+
+  <div class="card hidden" id="progressCard">
+    <div class="row" style="justify-content:space-between">
+      <strong>下载进度</strong>
+      <button class="ghost" id="openFolder">打开输出文件夹</button>
+    </div>
+    <div id="log"></div>
+    <div class="summary hidden" id="summary"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let timer = null;
+
+function appendLog(msg, isErr){
+  const el = $('log');
+  const line = document.createElement('div');
+  if(isErr) line.className = 'err';
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+$('start').onclick = async () => {
+  const url = $('url').value.trim();
+  if(!url){ alert('请先填写语雀链接'); return; }
+  const config = {
+    url,
+    password: $('password').value,
+    out_dir: $('out').value.trim() || './语雀下载',
+    formats: [],
+    download_images: $('dl_img').checked,
+    whole_book: $('whole').checked,
+  };
+  if($('fmt_html').checked) config.formats.push('html');
+  if($('fmt_md').checked) config.formats.push('markdown');
+  if(config.formats.length === 0) config.formats.push('html');
+
+  $('start').disabled = true;
+  $('progressCard').classList.remove('hidden');
+  $('log').innerHTML = '';
+  $('summary').classList.add('hidden');
+
+  const r = await fetch('/api/download', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(config)
+  });
+  const {task_id} = await r.json();
+  poll(task_id);
+};
+
+function poll(task_id){
+  clearInterval(timer);
+  let lastLen = 0;
+  timer = setInterval(async () => {
+    try{
+      const r = await fetch('/api/progress/'+task_id);
+      const d = await r.json();
+      if(d.log && d.log.length > lastLen){
+        for(let i=lastLen;i<d.log.length;i++){
+          appendLog(d.log[i], /失败|错误|警告/.test(d.log[i]) && /失败/.test(d.log[i]));
+        }
+        lastLen = d.log.length;
+      }
+      if(d.done){
+        clearInterval(timer);
+        $('start').disabled = false;
+        if(d.error){ appendLog('出错了：'+d.error, true); }
+        if(d.result){
+          const ok = d.result.docs.length, fail = d.result.errors.length;
+          $('summary').classList.remove('hidden');
+          $('summary').innerHTML = `完成：成功 <b>${ok}</b> 篇，失败 <b>${fail}</b> 篇。`+
+            (fail? `<br><span style="color:var(--danger)">失败项：${d.result.errors.join('；')}</span>`:'');
+        }
+      }
+    }catch(e){ /* ignore */ }
+  }, 1000);
+}
+
+$('openFolder').onclick = async () => {
+  const out = $('out').value.trim() || './语雀下载';
+  try {
+    const r = await fetch('/api/open_folder', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({path: out})
+    });
+    const d = await r.json();
+    if(!d.ok) alert('无法打开：' + d.msg);
+  } catch(e) { alert('请在文件管理器中打开：\n'+out); }
+};
+</script>
+</body>
+</html>

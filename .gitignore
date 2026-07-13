@@ -1,0 +1,35 @@
+# ── Python 环境（不可跨机、不可提交）──
+.venv/
+venv/
+env/
+.venv*/
+
+# ── 字节码 / 缓存 ──
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ── 运行时生成的产物 ──
+yuque_port.txt
+server_run.log
+*.log
+
+# ── 测试 / 覆盖率 ──
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ── 下载输出（用户数据，不入库）──
+语雀下载/
+语雀备份/
+yuque_output/
+downloads/
+
+# ── 编辑器 / 系统 ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
